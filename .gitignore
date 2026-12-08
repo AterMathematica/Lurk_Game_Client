@@ -1,0 +1,21 @@
+#Exclude the Emscripten SDK
+/emsdk/
+
+#Exclude lite_server content (previously used for testing)
+/lite_server/
+
+#Exclude all a.out files
+a.out
+a.out.js
+a.out.wasm
+a.out.worker.js
+
+#Exclude receive_game files (previous client versions)
+receive_game.c
+receive_game.html
+receive_game.js
+receive_game.wasm
+receive_game.worker.js
+
+lurklake_client.html
+lurklake_client.worker.js

@@ -1,0 +1,357 @@
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%           				        	Global  					                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+:root{
+    --deepest_blue: #091A2B;
+
+    --darkest_blue: #1A4979;
+    --darkest_blue_accent: #73ACE6;
+
+    --dark_teal: #186B8C;
+    --dark_teal_accent: #73C5E6;
+
+    --teal: #1B8CA6;
+    --teal_accent: #A1D9E6;
+
+    --blue: #1BAFBF;
+    --blue_accent: #AAEBF2;
+
+    --light_teal: #1FBFBF;
+    --light_teal_accent: #DAF2F2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body{
+    background-color: var(--darkest_blue);
+    display: grid;
+    grid-template-columns: 34% 34% 32%;
+    grid-template-rows: 15vh 51vh 23vh 7vh;
+    grid-auto-flow: row;
+    grid-template-areas:
+      "characters characters characters"
+      "main main messages"
+      "input input messages"
+      "details details details";
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+}
+
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%           				        Characters Div 					                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+#chars{
+    background-color: #AAEBF2;
+    grid-area: characters;
+    border: 2px solid var(--light_teal_accent);
+    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 50% 50%;
+    grid-template-rows: 100%;
+}
+
+#chars h1{
+    padding-left: 0.5em;
+    font-size: 1.5rem;
+}
+
+#player{
+    border-left: 2px dashed var(--darkest_blue);
+}
+
+#player p{
+    font-size: large;
+    font-weight: bold;
+    margin-left: 0.5em;
+}
+
+#npc p{
+    font-size: large;
+    font-weight: bold;
+    margin-left: 0.5em;
+}
+
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%           				        Messages Div  					                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+#mesgs{
+    background-color: #A1D9E6;
+    grid-area: messages;
+    border: 2px solid var(--light_teal_accent);
+    display: flex;
+    flex-direction: column;
+}
+
+#mesgs p{
+    margin-left: 0.5em;
+}
+
+#mesgs h1{
+    text-align: center;
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+#mesgs div{
+    flex-grow: 1;
+    overflow-y: auto;
+    height: 40%;
+}
+
+.current_room{
+    text-align: center;
+}
+
+#mesgs .connections{
+    border-top: 2px dashed var(--darkest_blue);
+}
+
+.connections{
+    font-size: large;
+    font-weight: bold;
+    margin-top: 0.5em;
+    margin-left: 0.5em;
+}
+
+.connections p{
+    text-decoration: underline;
+}
+
+#connections .hover{
+    color: white;
+}
+
+#connections .active{
+    font-size: larger;
+}
+
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%       Disconnect Button         %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+#mesgs input{
+    width: 75%;
+    background-color: var(--deepest_blue);
+    color: white;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: large;
+    margin-bottom: 0.25em;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 0.25em;
+    padding-bottom: 0.25em;
+}
+
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%           				        	Main     					                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+#main{
+    /* background-color: #DAF2F2; */
+    border: 2px solid var(--light_teal_accent);
+    grid-area: main;
+    /* max-height: 66vh;
+    min-height: 66vh; */
+    padding: 0;
+    overflow-y: auto;
+}
+
+textarea{
+    /* TODO: Styling for ascii art */
+    min-width: 100%;
+    max-width: 100%;
+    min-height: 100%;
+    max-height: 100%;
+    background-color: var(--deepest_blue);
+    color: white;
+}
+
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%           				        	Input  					                     %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%       Initial Input (port)      %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+#init_input{
+    background-color: var(--dark_teal_accent);
+    border: 2px solid var(--light_teal_accent);
+    grid-area: input;
+    display: flex;
+    align-items: center;
+}
+
+#init_input form{
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-around;
+}
+
+#init_input label{
+    font-weight: bold;
+    margin-top: 1em;
+    font-size: large;
+}
+
+#init_input input{
+    margin-top: 0.5em;
+    background-color: var(--deepest_blue);
+    color: white;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: large;
+}
+
+#init_input input[type="number"]{
+    width: 15vw;
+}
+
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%       Character Creation        %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+#char_input{
+    background-color: var(--dark_teal_accent);
+    border: 2px solid var(--light_teal_accent);
+    grid-area: input;
+}
+
+#char_input p{
+    text-align: center;
+}
+
+#char_input form{
+    width: 100%;
+    height: 100%;
+    margin-right: auto;
+    margin-left: auto;
+    text-align: center;
+}
+
+#char_input input{
+    margin-top: 0.5em;
+    background-color: var(--deepest_blue);
+    color: white;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: large;
+}
+
+#char_input input[type="number"]{
+    width: 5vw;
+}
+
+#char_input input[type="button"]{
+    display: block;
+    margin: 0.5em auto;
+}
+
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%            Gameplay             %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+#gen_input{
+    background-color: var(--dark_teal_accent);
+    border: 2px solid var(--light_teal_accent);
+    grid-area: input;
+}
+
+#message_drafting form{
+    display: flex;
+    padding: 0;
+    margin: 0;
+}
+
+#message_drafting p{
+    text-align: center;
+}
+
+#message_drafting input[type='text']{
+    width: 50%;
+    height: 2rem;
+}
+
+#gen_input form{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25em;
+    padding: 0;
+    margin: 0;
+}
+
+#gen_input input{
+    margin-top: 0.5em;
+    background-color: var(--deepest_blue);
+    color: white;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: large;
+}
+
+#gen_input input[type="button"]{
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+    padding-top: 0.5em;
+}
+
+#gen_input input[type="button"]:hover{
+    color: black;
+    background-color: var(--light_teal_accent);
+}
+
+#gen_input .active_button{
+    color: black;
+    font-weight: bold;
+    background-color: var(--light_teal_accent);
+    border: 2px solid var(--darkest_blue);
+    border-radius: 1em;
+}
+
+#gen_input nav{
+    background-color: var(--dark_teal_accent);
+    overflow-y: visible;
+    z-index: 2;
+    position: absolute;
+    right: 35vw;
+    border-radius: 0.5em;
+    border: 1px solid var(--light_teal_accent);
+}
+
+#gen_input ul{
+    background-color: var(--dark_teal_accent);
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+    margin-top: 1em;
+    margin-bottom: 1em;
+}
+
+#gen_input li{
+    background-color: var(--light_teal_accent);
+    list-style-type: none;
+    border-radius: 1em;
+    padding: 0.75em;
+    margin-top: 2px;
+}
+
+#gen_input .hover{
+    background-color: var(--dark_teal_accent);
+}
+
+#gen_input .active{
+    color: white;
+    background-color: var(--deepest_blue);
+}
+
+
+
+/*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%   				        	Connection Details  					             %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+#details{
+    grid-area: details;
+    background-color: var(--darkest_blue_accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-right: 0.25em;
+    padding-left: 0.25em;
+}

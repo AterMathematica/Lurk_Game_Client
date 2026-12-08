@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>LurkLake</title>
+        <link rel="icon" href="styles/lake_black.png" id="light-scheme-icon">
+        <link rel="icon" href="styles/lake_white.png" id="dark-scheme-icon">
+        <script src="styles/favicon.js"></script>
+        <script src="coi-serviceworker.js"></script>
+        <link rel="stylesheet" href="styles/styles.css">
+    </head>
+    <body>
+        <div id="chars">
+            <div id="npc">
+                <h1>NPCs</h1>
+            </div>
+            <div id="player">
+                <h1>Players</h1>
+            </div>
+        </div>
+        <div id="mesgs">
+            <h1>Messages</h1>
+            <div id="player_and_narr"></div>
+            <p id="current_room" class="current_room"></p>
+            <div id="connections" class="connections"></div>
+            <input id="disconnect" type="button" value="Disconnect">
+        </div>
+
+        <textarea id="main" readonly></textarea>
+        
+        <div id="init_input">
+            <form action="" id="choosing_port">
+                <label for="port">Enter a port number:</label>
+                <input type="number" id="port" name="port" placeholder="5000" min="5000" max="5195">
+                <input id="submit_port" type="button" value="Submit">
+            </form>
+        </div>
+
+        <div id="char_input">
+            <form action="" id="char_creation">
+                <!-- Initial Points -->
+                <p id="initial_points">Inital Points:</p>
+                <!-- Attack -->
+                <label for="atk_points">Attack:</label>
+                <input type="number" id="atk_points" name="atk_points">
+                <!-- Defense -->
+                <label for="def_points">Defense:</label>
+                <input type="number" id="def_points" name="def_points">
+                <!-- Regen -->
+                <label for="reg_points">Regeneration:</label>
+                <input type="number" id="reg_points" name="reg_points">
+                <!-- Join Battle -->
+                <input type="checkbox" id="join_battle" name="join_battle" value="1">
+                <label for="join_battle">Join Battles</label>
+                <br>
+                <!-- Name (max 32 char) -->
+                <label for="name">Name:</label>
+                <input type="text" id="char_name" name="name" maxlength="32">
+                <!-- Description -->
+                <label for="char_description">Description:</label>
+                <input type="text" id="char_description" name="char_description">
+                <br>
+                <!-- Submit -->
+                <input type="button" value="Create Character" id="create_character"></input>
+            </form>
+            <form action="" id="start">
+                <!-- Start -->
+                <input type="button" value="Begin Game" id="start_game"></input>
+            </form>
+        </div>
+        <div id="gen_input">
+            <p id="player_character"></p>
+            <form action="" id="gameplay">
+                <!-- Message -->
+                <input type="button" id="message" value="Message...">
+                <nav id="message_list">
+                    <ul id="plyrs_to_mesg"></ul>
+                </nav>
+                <!-- Fight -->
+                <input type="button" id="fight" value="Fight">
+                <!-- PVP -->
+                <input type="button" id="pvp" value="PVP...">
+                <nav id="pvp_list">
+                    <ul id="plyrs_to_pvp"></ul>
+                </nav>
+                <!-- Loot -->
+                <input type="button" id="loot" value="Loot...">
+                <nav id="loot_list">
+                    <ul id="plyrs_to_loot"></ul>
+                </nav>
+            </form>
+            <div id="message_drafting">
+                <p id="recip_name"></p>
+                <form action="" id="mesg_drafting">
+                    <input type="text" id="mesg_mesg" name="mesg_mesg" placeholder="Message contents..." class="mesg_draft">
+                    <input type="button" value="Send" id="send_message">
+                    <input type="button" value="Cancel" id="cancel_send_message">
+                </form>
+            </div>
+        </div>
+
+        <div id="details">
+            <div id="connection"></div>
+            <div id="version"></div>
+        </div>
+    </body>
+    <!-- <footer>
+        Created
+    </footer> -->
+    <script>
+        //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Page Setup %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+        document.getElementById('char_input').style.display = 'none';
+        document.getElementById('gen_input').style.display = 'none';
+        document.getElementById('disconnect').style.display = 'none';
+        console.log('start initially set to display none');
+        document.getElementById('start').style.display = 'none';
+        document.getElementById('message_list').style.display = 'none';
+        document.getElementById('pvp_list').style.display = 'none';
+        document.getElementById('loot_list').style.display = 'none';
+        document.getElementById('message_drafting').style.display = 'none';
+        
+        Module = {
+            print: (function() {
+                let element = document.getElementById('main');
+                if (element) element.value = ''; // clear browser cache
+                return (...args) => {
+                    let text = args.join(' ');
+                    console.log(text);
+                    // if (element) {
+                    //     element.value += text + "\n";
+                    //     element.scrollTop = element.scrollHeight; // focus on bottom
+                    // }
+                };
+            })()
+        };
+
+        //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Connection %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        let res;
+        
+        document.getElementById('submit_port').addEventListener('click', function(){
+            let port = document.getElementById('port').value;
+            Module.ccall('setPort', null, ['number'], [parseInt(port)]);
+        });
+
+        document.getElementById('port').addEventListener('keypress', function(event){
+            if(event.key === "Enter"){
+                event.preventDefault();
+                document.getElementById('submit_port').click();
+            }
+        });
+
+        document.getElementById('port').addEventListener('click', function(){
+            document.getElementById('port').value = 5048;
+        });
+        
+        document.getElementById('disconnect').addEventListener('click', function(){
+            if(playerStarted){
+                if(confirm("Are you sure you want to leave the game?")){
+                    res = Module.ccall('setDisconnectRequested', null, null, null);
+                }else{
+                    return;
+                }
+            }
+
+            res = Module.ccall('setDisconnectRequested', null, null, null);
+        });
+
+        //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Character Creation %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        let initPoints;
+        let remainingPoints;
+        let playerStarted = 0;
+
+        function updateTotalPoints(){
+            let attk = document.getElementById('atk_points').value;
+            let def = document.getElementById('def_points').value;
+            let regen = document.getElementById('reg_points').value;
+            remainingPoints = initPoints - attk - def - regen;
+
+    		document.getElementById('initial_points').innerText = "Remaining Points: " + String(remainingPoints);
+    		// document.getElementById('initial_points').innerText += remaining_points;
+        }
+
+        document.getElementById('atk_points').addEventListener('input', updateTotalPoints);
+        document.getElementById('def_points').addEventListener('input', updateTotalPoints);
+        document.getElementById('reg_points').addEventListener('input', updateTotalPoints);
+
+        document.getElementById('join_battle').addEventListener('click', function(){
+            let box = document.getElementById('join_battle');
+            if(box.checked == true){
+                if(!confirm("Checking this box will automatically involve your character in any fights initiated in the room you are currently in.")){
+                    // console.log('join battle cancelled');
+                    document.getElementById('join_battle').checked = false;
+                }
+            }
+        });
+
+        document.getElementById('create_character').addEventListener('click', function(){
+            // alert('this section is under development - sending a character with send() hangs the page')
+            
+            const form = document.getElementById('char_creation');
+            let playerAttack = form.atk_points.value;
+            let playerDefense = form.def_points.value;
+            let playerRegen = form.reg_points.value;
+            let playerJoinBattle = form.join_battle.value;
+            let playerName = form.char_name.value;
+            let playerDescription = form.char_description.value;
+
+            res = Module.ccall('setCharacterStruct', 'number', ['string', 'number', 'number', 'number', 'number', 'string'], [playerName, playerJoinBattle, playerAttack, playerDefense, playerRegen, playerDescription]);
+        });
+
+        //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Game Play %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        let mesgList = document.querySelectorAll('#plyrs_to_mesg li');
+        let pvpList = document.querySelectorAll('#plyrs_to_pvp li');
+        let lootList = document.querySelectorAll('#plyrs_to_loot li');
+        let connectList = document.querySelectorAll('#connections p');
+
+        let connections = [];
+
+        let allItems = [...mesgList, ...pvpList, ...lootList, ...connectList];
+
+        let playerName = "";
+        let targetName = "";
+        let targetRoom = "";
+
+        function styleTargets(){
+            // console.log("adding stlying to elements...");
+            //Set up styling bevahior for UX
+            mesgList = document.querySelectorAll('#plyrs_to_mesg li');
+            pvpList = document.querySelectorAll('#plyrs_to_pvp li');
+            lootList = document.querySelectorAll('#plyrs_to_loot li');
+            connectList = document.querySelectorAll('#connections p');
+
+            allItems = null;
+            allItems = [...mesgList, ...pvpList, ...lootList, ...connectList];
+
+            allItems.forEach(item => {
+                // console.log('adding styling...');
+                item.addEventListener('mouseover', function(){
+                    item.classList.add('hover');
+                })
+                item.addEventListener('mouseout', function(){
+                    item.classList.remove('hover');
+                })
+
+                item.addEventListener('click', function() {
+                    item.classList.remove('hover');
+                    item.classList.add('active');
+
+                    if(item.nodeName == 'LI'){
+                        //Set target name
+                        targetName = item.textContent;
+                        //Only remove 'active' class for li elements
+                        setTimeout(() => {
+                            item.classList.remove('active');
+                        }, 1000);
+                    }else{ //Only rooms are stored in p elements
+                        targetRoom = item.textContent;
+                    }
+                });
+            });
+        }
+
+        function addFunctionsToTargets(){
+            // console.log("adding functionality to elements...");
+            //Initiate send message
+            mesgList.forEach(item => {
+                item.addEventListener('click', function(){
+                    // console.log("We want to message " + item.textContent);
+                    document.getElementById('message_drafting').style.display = 'block';
+                    document.getElementById('recip_name').innerHTML = "Drafting a message to " + item.textContent + "...";
+                    // console.log(document.getElementById('recip_name').innerHTML);
+                    document.getElementById('message_list').style.display = 'none';
+                })
+            });
+
+            //Call PVP
+            pvpList.forEach(item => {
+                item.addEventListener('click', function(){
+                    // console.log("We want to pvp " + item.textContent);
+                    Module.ccall('setPVPRequested', null, ['string'], [targetName]);
+                })
+            });
+
+            //Call loot
+            lootList.forEach(item => {
+                item.addEventListener('click', function(){
+                    // console.log("We want to loot " + item.textContent);
+                    Module.ccall('setLootRequested', null, ['string'], [targetName]);
+                })
+            });
+
+            //Call changeroom
+            connectList.forEach(item => {
+                item.addEventListener('click', function(){
+                    let targetRoomNumber;
+                    connections.forEach(connection => {
+                        targetRoomNumber = connection.value;
+                    })
+                    // console.log('Target room: ' + targetRoom);
+                    // console.log('Target room number: ' + targetRoomNumber);
+                    Module.ccall('setRoomChangeRequested', null, ['number'], [targetRoomNumber]);
+                })
+            });
+        }
+        
+        styleTargets();
+        addFunctionsToTargets();
+        
+        //Start game
+        document.getElementById('start_game').addEventListener('click', function(){
+            console.log('JS- calling start request');
+            Module.ccall('setStartRequested', null, null, null);
+        });
+
+        let actionButtons = [document.getElementById('message'), document.getElementById('fight'), document.getElementById('pvp'), document.getElementById('loot')];
+        
+        //Show and hide action target list on click - add styling
+        document.getElementById('message').addEventListener('click', function(){
+            let list = document.getElementById('message_list');
+            if(list.style.display == 'block'){
+                document.getElementById('message').classList.remove('active_button');
+                list.style.display = 'none';
+            }
+            else{
+                document.getElementById('message').classList.add('active_button');
+                list.style.display = 'block';
+            }
+
+            actionButtons.forEach(item => {
+                if(item.id != 'message'){
+                    if(item.classList.contains('active_button')){
+                        item.classList.remove('active_button');
+                        let listID = item.id;
+                        listID += "_list"
+                        let list = document.getElementById(listID);
+                        list.style.display = 'none';
+                    }
+                }
+            });
+        });
+
+        document.getElementById('pvp').addEventListener('click', function(){
+            let list = document.getElementById('pvp_list');
+            if(list.style.display == 'block'){
+                document.getElementById('pvp').classList.remove('active_button');
+                list.style.display = 'none';
+            }
+            else{
+                document.getElementById('pvp').classList.add('active_button');
+                list.style.display = 'block';
+            }
+
+            actionButtons.forEach(item => {
+                if(item.id != 'pvp'){
+                    if(item.classList.contains('active_button')){
+                        item.classList.remove('active_button');
+                        let listID = item.id;
+                        listID += "_list"
+                        let list = document.getElementById(listID);
+                        list.style.display = 'none';
+                    }
+                }
+            });
+        });
+
+        document.getElementById('loot').addEventListener('click', function(){
+            let list = document.getElementById('loot_list');
+            if(list.style.display == 'block'){
+                document.getElementById('loot').classList.remove('active_button');
+                list.style.display = 'none';
+            }
+            else{
+                document.getElementById('loot').classList.add('active_button');
+                list.style.display = 'block';
+            }
+
+            actionButtons.forEach(item => {
+                if(item.id != 'loot'){
+                    if(item.classList.contains('active_button')){
+                        item.classList.remove('active_button');
+                        let listID = item.id;
+                        listID += "_list"
+                        let list = document.getElementById(listID);
+                        list.style.display = 'none';
+                    }
+                }
+            });
+        });
+
+        //Call fight function
+        document.getElementById('fight').addEventListener('click', function(){
+            Module.ccall('setFightRequested', null, null, null);
+        });
+
+        //Call message function
+        document.getElementById('send_message').addEventListener('click', function(){
+            let message = document.getElementById('mesg_mesg').value;
+            if(!message){
+                alert("Please add a message to send");
+                return;
+            }
+            res = Module.ccall('setSendMesgRequested', 'number', ['string', 'string', 'string'], [targetName, playerName, message]);
+            // console.log(JSON.stringify([targetName, playerName, message]));
+            // console.log('Result: ' + res);
+
+            if(!res){//Failed to send message
+                //Don't reset contents
+                alert("Error sending message. Please try again.");
+                return;
+            }
+
+            //Reset form, p element, display and styling
+            document.getElementById('mesg_drafting').reset();
+            document.getElementById('recip_name').innerHTML = null;
+            document.getElementById('message_drafting').style.display = 'none';
+            document.getElementById('message').classList.remove('active_button');
+        });
+
+        //Cancel sending message
+        document.getElementById('cancel_send_message').addEventListener('click', function(){
+            //Reset form, p element, display and styling
+            document.getElementById('mesg_drafting').reset();
+            document.getElementById('recip_name').innerHTML = null;
+            document.getElementById('message_drafting').style.display = 'none';
+            document.getElementById('message').classList.remove('active_button');
+        });
+
+    </script>
+    <script async type="text/javascript" src="lurklake_client.js"></script>
+</html>

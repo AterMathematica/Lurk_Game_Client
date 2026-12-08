@@ -1,0 +1,1 @@
+emcc lurklake_client.c -o lurklake_client.html -sNO_EXIT_RUNTIME=1 -sWASM=1 -sEXPORTED_RUNTIME_METHODS=ccall,cwrap -sEXPORTED_FUNCTIONS=_main,_setPort,_setDisconnectRequested,_setCharacterStruct,_setStartRequested,_setSendMesgRequested,_setLootRequested,_setPVPRequested,_setRoomChangeRequested -lwebsocket -sPROXY_POSIX_SOCKETS -pthread -sPROXY_TO_PTHREAD
