@@ -4,7 +4,12 @@
 		
 		- proxy socket functionality requires mutlithreading. for more on this:
 			* https://emscripten.org/docs/porting/networking.html?highlight=networking#full-posix-sockets-over-websocket-proxy-server
-
+	
+	Naming Conventions (For lurklake_client.c and lurklake.html)
+    	To help differentiate between HTML elements and program variables:
+        	HTML element ids are written in snake_case
+        	All other variables are written in camelCase
+		
 	Function details
 		- getName() functions are called by JavaScript to get variables
 		- setName() functions are called by JavaScript to update variables
