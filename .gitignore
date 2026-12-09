@@ -17,5 +17,6 @@ receive_game.js
 receive_game.wasm
 receive_game.worker.js
 
+README.txt
 lurklake_client.html
 lurklake_client.worker.js
